@@ -143,8 +143,8 @@ in
       }
       // lib.optionalAttrs agenticConf.engram.enable {
         engram = {
-          command = lib.concatStringsSep " " [
-            "${engramPkg}/bin/engram"
+          command = "${engramPkg}/bin/engram";
+          args = [
             "mcp"
             "--tools=agent"
           ];
