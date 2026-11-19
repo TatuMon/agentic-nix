@@ -1,3 +1,5 @@
+# Function that returns a module
+engramFlake:
 {
   lib,
   pkgs,
@@ -7,8 +9,8 @@
 let
   inherit (lib) types;
 
-  agenticConf = config.tatumon.agentic;
-  engramPkg = import ../derivations/engram.nix pkgs;
+  agenticConf = config.agentic;
+  engramPkg = engramFlake.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   opencodePermissions = [
     {
@@ -99,31 +101,54 @@ in
         default = engramPkg;
       };
     };
+
+    mcp = {
+      github = {
+        enable = lib.mkOption {
+          type = types.bool;
+          default = true;
+          description = "Whether to enable GitHub's remote MCP server";
+        };
+      };
+      atlassian = {
+        enable = lib.mkOption {
+          type = types.bool;
+          default = true;
+          description = "Whether to enable Atlassian's remote MCP server";
+        };
+      };
+    };
   };
 
   config = lib.mkIf agenticConf.enable {
     programs.mcp = {
       enable = true;
       servers = {
+        context7 = {
+          type = "remote";
+          url = "https://mcp.context7.com/mcp";
+        };
+      }
+      // lib.optionalAttrs agenticConf.mcp.github.enable {
+        github = {
+          type = "http";
+          url = "https://api.githubcopilot.com/mcp/";
+        };
+      }
+      // lib.optionalAttrs agenticConf.mcp.atlassian.enable {
+        atlassian = {
+          type = "remote";
+          url = "https://mcp.atlassian.com/v2/mcp";
+        };
+      }
+      // lib.optionalAttrs agenticConf.engram.enable {
         engram = {
-          command = [
+          command = lib.concatStringsSep " " [
             "${engramPkg}/bin/engram"
             "mcp"
             "--tools=agent"
           ];
           type = "local";
-        };
-        context7 = {
-          type = "remote";
-          url = "https://mcp.context7.com/mcp";
-        };
-        github = {
-          type = "http";
-          url = "https://api.githubcopilot.com/mcp/";
-        };
-        atlassian = {
-          type = "remote";
-          url = "https://mcp.atlassian.com/v2/mcp";
         };
       };
     };
@@ -150,7 +175,7 @@ in
         };
         animations = true;
       };
-      permissions = opencodePermissions;
+      settings.permissions = opencodePermissions;
     };
 
     home.packages = lib.mkIf agenticConf.engram.enable [
