@@ -155,7 +155,6 @@ in
 
     programs.opencode = {
       enable = true;
-      mutableSettings = true;
       # Integrate the MCP servers config from programs.mcp.servers
       enableMcpIntegration = true;
       cli = {
