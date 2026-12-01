@@ -5,7 +5,7 @@ description: >
   Trigger: When user asks to create a new skill, add agent instructions, or document patterns for AI.
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: tatumon - based on gentleman-programming
   version: "1.0"
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task
 ---
@@ -41,6 +41,24 @@ skills/{skill-name}/
 
 ## SKILL.md Template
 
+For newly created skills, resolve `metadata.author` from the effective Git configuration in the target project's repository: prefer nonempty `user.name`, then fall back to `user.email`. For global skills outside a project repository, use the global Git configuration instead of inheriting the current session project's identity. If neither value is available or configuration cannot be read, ask the user and STOP; never invent an author or persist the template placeholder. This rule does not retroactively change existing skills; `skill-creator` itself retains `gentleman-programming` as its author. Git configuration is attribution, not verified authentication.
+
+Read project-effective identity with the target repository as the shell tool's `workdir`, without moving the session:
+
+```bash
+git config --get user.name
+git config --get user.email
+```
+
+For global skills, read global identity:
+
+```bash
+git config --global --get user.name
+git config --global --get user.email
+```
+
+An unset key may return a nonzero status; distinguish absence from a configuration error. Never modify Git configuration to manufacture attribution.
+
 ```markdown
 ---
 name: {skill-name}
@@ -49,7 +67,7 @@ description: >
   Trigger: {When the AI should load this skill}.
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: "{resolved-git-user-name-or-email}"
   version: "1.0"
 ---
 
@@ -111,7 +129,7 @@ Link to external guides?    → references/ (with local path)
 | `name` | Yes | Skill identifier (lowercase, hyphens) |
 | `description` | Yes | What + Trigger in one block |
 | `license` | Yes | Always `Apache-2.0` |
-| `metadata.author` | Yes | `gentleman-programming` |
+| `metadata.author` | Yes | Effective Git `user.name`, fallback `user.email`; global Git config for global skills. Preserve existing attribution. |
 | `metadata.version` | Yes | Semantic version as string |
 
 ---
@@ -153,7 +171,3 @@ After creating the skill, add it to `AGENTS.md`:
 - [ ] Code examples are minimal
 - [ ] Commands section exists
 - [ ] Added to AGENTS.md
-
-## Resources
-
-- **Templates**: See [assets/](assets/) for SKILL.md template

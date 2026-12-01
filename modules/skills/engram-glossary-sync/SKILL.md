@@ -6,7 +6,7 @@ description: >
   two glossaries; never a normal lookup, edit, migration detection or service outage.
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: tatumon
   version: "1.0.0"
 ---
 

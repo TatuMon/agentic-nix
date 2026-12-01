@@ -6,7 +6,7 @@ description: >
   user requests glossary migration/import/export. Engram to Markdown requires an explicit request.
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: tatumon
   version: "1.0.0"
 ---
 

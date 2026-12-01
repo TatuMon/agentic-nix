@@ -7,7 +7,7 @@ description: >
   missing from context, or a request to define, register, correct or redefine a term.
 license: Apache-2.0
 metadata:
-  author: gentleman-programming
+  author: tatumon
   version: "2.0.0"
 ---
 
