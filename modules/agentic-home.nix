@@ -1,5 +1,5 @@
 # Function that returns a module
-engramFlake:
+engramFlake: ggaFlake: codegraphFlake:
 {
   lib,
   pkgs,
@@ -9,8 +9,9 @@ engramFlake:
 let
   inherit (lib) types;
 
-  agenticConf = config.agentic;
   engramPkg = engramFlake.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  ggaPkg = ggaFlake.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  codegraphPkg = codegraphFlake.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   opencodePermissions = [
     {
@@ -102,6 +103,32 @@ in
       };
     };
 
+    gga = {
+      enable = lib.mkOption {
+        type = types.bool;
+        default = true;
+        description = "Whether to enable gentleman-guardian-angel";
+      };
+
+      package = lib.mkOption {
+        type = types.package;
+        default = ggaPkg;
+      };
+    };
+
+    codegraph = {
+      enable = lib.mkOption {
+        type = types.bool;
+        default = true;
+        description = "Whether to enable codegraph";
+      };
+
+      package = lib.mkOption {
+        type = types.package;
+        default = codegraphPkg;
+      };
+    };
+
     mcp = {
       github = {
         enable = lib.mkOption {
@@ -120,7 +147,7 @@ in
     };
   };
 
-  config = lib.mkIf agenticConf.enable {
+  config = lib.mkIf config.agentic.enable {
     programs.mcp = {
       enable = true;
       servers = {
@@ -129,32 +156,43 @@ in
           url = "https://mcp.context7.com/mcp";
         };
       }
-      // lib.optionalAttrs agenticConf.mcp.github.enable {
+      // lib.optionalAttrs config.agentic.mcp.github.enable {
         github = {
           type = "http";
           url = "https://api.githubcopilot.com/mcp/";
         };
       }
-      // lib.optionalAttrs agenticConf.mcp.atlassian.enable {
+      // lib.optionalAttrs config.agentic.mcp.atlassian.enable {
         atlassian = {
           type = "remote";
           url = "https://mcp.atlassian.com/v2/mcp";
         };
       }
-      // lib.optionalAttrs agenticConf.engram.enable {
+      // lib.optionalAttrs config.agentic.engram.enable {
         engram = {
+          type = "local";
           command = "${engramPkg}/bin/engram";
           args = [
             "mcp"
             "--tools=agent"
           ];
+        };
+      }
+      // lib.optionalAttrs config.agentic.codegraph.enable {
+        codegraph = {
           type = "local";
+          command = "${codegraphPkg}/bin/codegraph";
+          args = [
+            "serve"
+            "--mcp"
+          ];
         };
       };
     };
 
     programs.opencode = {
       enable = true;
+      context = ./context.md;
       # Integrate the MCP servers config from programs.mcp.servers
       enableMcpIntegration = true;
       cli = {
@@ -177,8 +215,13 @@ in
       settings.permissions = opencodePermissions;
     };
 
-    home.packages = lib.mkIf agenticConf.engram.enable [
-      config.agentic.engram.package
-    ];
+    home.packages =
+      [ ]
+      ++ (lib.optionals config.agentic.engram.enable [
+        config.agentic.engram.package
+      ])
+      ++ (lib.optionals config.agentic.gga.enable [
+        config.agentic.gga.package
+      ]);
   };
 }
