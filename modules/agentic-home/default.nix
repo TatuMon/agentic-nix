@@ -12,81 +12,14 @@ let
   engramPkg = engramFlake.packages.${pkgs.stdenv.hostPlatform.system}.default;
   ggaPkg = ggaFlake.packages.${pkgs.stdenv.hostPlatform.system}.default;
   codegraphPkg = codegraphFlake.packages.${pkgs.stdenv.hostPlatform.system}.default;
-
-  opencodePermissions = [
-    {
-      action = "shell";
-      resource = "*";
-      effect = "allow";
-    }
-    {
-      action = "shell";
-      resource = "git commit *";
-      effect = "ask";
-    }
-    {
-      action = "shell";
-      resource = "git push";
-      effect = "ask";
-    }
-    {
-      action = "shell";
-      resource = "git push *";
-      effect = "ask";
-    }
-    {
-      action = "shell";
-      resource = "git push --force *";
-      effect = "ask";
-    }
-    {
-      action = "shell";
-      resource = "git rebase *";
-      effect = "ask";
-    }
-    {
-      action = "shell";
-      resource = "git reset --hard *";
-      effect = "ask";
-    }
-    {
-      action = "read";
-      resource = "*";
-      effect = "allow";
-    }
-    {
-      action = "read";
-      resource = "**/.env";
-      effect = "ask";
-    }
-    {
-      action = "read";
-      resource = "**/.env.*";
-      effect = "ask";
-    }
-    {
-      action = "read";
-      resource = "**/credentials.json";
-      effect = "deny";
-    }
-    {
-      action = "read";
-      resource = "**/secrets/**";
-      effect = "ask";
-    }
-    {
-      action = "read";
-      resource = "*.env";
-      effect = "ask";
-    }
-    {
-      action = "read";
-      resource = "*.env.*";
-      effect = "ask";
-    }
-  ];
 in
 {
+  imports = [
+    ./permissions.nix
+    ./skills.nix
+    ./agents.nix
+  ];
+
   options.agentic = {
     enable = lib.mkEnableOption "Tatumon's agentic environment";
 
@@ -192,7 +125,10 @@ in
 
     programs.opencode = {
       enable = true;
-      context = ./context.md;
+      context = import ../../common/context {
+        lib = lib;
+        agenticConfig = config.agentic;
+      };
       # Integrate the MCP servers config from programs.mcp.servers
       enableMcpIntegration = true;
       cli = {
@@ -212,7 +148,6 @@ in
         };
         animations = true;
       };
-      settings.permissions = opencodePermissions;
     };
 
     home.packages =
@@ -222,6 +157,9 @@ in
       ])
       ++ (lib.optionals config.agentic.gga.enable [
         config.agentic.gga.package
+      ])
+      ++ (lib.optionals config.agentic.codegraph.enable [
+        config.agentic.codegraph.package
       ]);
   };
 }
