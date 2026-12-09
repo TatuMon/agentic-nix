@@ -1,6 +1,6 @@
 { ... }:
 {
   config = {
-    programs.opencode.settings.permissions = import ../../permissions;
+    programs.opencode.settings.permissions = import ../../common/permissions;
   };
 }

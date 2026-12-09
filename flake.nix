@@ -15,6 +15,6 @@
       ...
     }:
     {
-      homeModules.agentic = import ./modules/agentic-home.nix engram-nix gga-nix codegraph-nix;
+      homeModules.agentic = import ./modules/agentic-home engram-nix gga-nix codegraph-nix;
     };
 }
