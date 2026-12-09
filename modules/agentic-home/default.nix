@@ -63,13 +63,6 @@ in
     };
 
     mcp = {
-      github = {
-        enable = lib.mkOption {
-          type = types.bool;
-          default = true;
-          description = "Whether to enable GitHub's remote MCP server";
-        };
-      };
       atlassian = {
         enable = lib.mkOption {
           type = types.bool;
@@ -87,12 +80,6 @@ in
         context7 = {
           type = "remote";
           url = "https://mcp.context7.com/mcp";
-        };
-      }
-      // lib.optionalAttrs config.agentic.mcp.github.enable {
-        github = {
-          type = "http";
-          url = "https://api.githubcopilot.com/mcp/";
         };
       }
       // lib.optionalAttrs config.agentic.mcp.atlassian.enable {
