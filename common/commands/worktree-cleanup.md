@@ -1,10 +1,10 @@
 ---
-description: Limpiar worktrees y sus ramas sin perder trabajo pendiente
+description: Clean up worktrees and their branches without losing pending work
 ---
 
-Cargá la skill `worktree-cleanup` y seguí su procedimiento para limpiar los worktrees del repositorio indicado o del repositorio actual.
-Eliminá automáticamente solo los candidatos que superen todas sus verificaciones de seguridad. Conservá y reportá los casos dudosos.
-La skill es la fuente de verdad del procedimiento.
-Al finalizar, mostrá la tabla de todos los worktrees no eliminados con sus commits sin pushear, archivos sin commitear y motivo de conservación, según las reglas de reporte de la skill.
+Load the `worktree-cleanup` skill and follow its procedure to clean up worktrees in the specified repository or the current repository.
+Automatically remove only candidates that pass all its safety checks. Preserve and report any uncertain cases.
+The skill is the source of truth for the procedure.
+When finished, show the table of all worktrees that were not removed, including their unpushed commits, uncommitted files, and reason for keeping them, according to the skill's reporting rules.
 
-Repositorio o contexto adicional del usuario: $ARGUMENTS
+Repository or additional user context: $ARGUMENTS

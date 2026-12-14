@@ -1,8 +1,8 @@
 ---
-description: Preparar cambios para revisión con el flujo Git y Pull Request
+description: Prepare changes for review using the Git and Pull Request workflow
 ---
 
-Cargá la skill `git-pr-workflow` y seguí su procedimiento para preparar los cambios para revisión.
-La skill es la fuente de verdad del flujo; no omitas sus verificaciones ni sus confirmaciones requeridas.
+Load the `git-pr-workflow` skill and follow its procedure to prepare changes for review.
+The skill is the source of truth for the workflow; do not skip its checks or required confirmations.
 
-Contexto adicional del usuario: $ARGUMENTS
+Additional user context: $ARGUMENTS
