@@ -63,6 +63,27 @@ in
     };
 
     mcp = {
+      engram = {
+        enable = lib.mkOption {
+          type = types.bool;
+          default = config.agentic.engram.enable;
+          description = "Whether to enable Engram's local MCP server";
+        };
+      };
+      codegraph = {
+        enable = lib.mkOption {
+          type = types.bool;
+          default = config.agentic.codegraph.enable;
+          description = "Whether to enable CodeGraph's local MCP server";
+        };
+      };
+      context7 = {
+        enable = lib.mkOption {
+          type = types.bool;
+          default = true;
+          description = "Whether to enable Context7's remote MCP server";
+        };
+      };
       atlassian = {
         enable = lib.mkOption {
           type = types.bool;
@@ -74,22 +95,22 @@ in
   };
 
   config = lib.mkIf config.agentic.enable {
-    programs.mcp = {
+    programs.mcp = lib.optionalAttrs config.agentic.mcp.context7.enable {
       enable = true;
       servers = {
-        context7 = {
+        context7 = lib.mkDefault {
           type = "remote";
           url = "https://mcp.context7.com/mcp";
         };
       }
       // lib.optionalAttrs config.agentic.mcp.atlassian.enable {
-        atlassian = {
+        atlassian = lib.mkDefault {
           type = "remote";
           url = "https://mcp.atlassian.com/v2/mcp";
         };
       }
-      // lib.optionalAttrs config.agentic.engram.enable {
-        engram = {
+      // lib.optionalAttrs config.agentic.mcp.engram.enable {
+        engram = lib.mkDefault {
           type = "local";
           command = "${engramPkg}/bin/engram";
           args = [
@@ -98,8 +119,8 @@ in
           ];
         };
       }
-      // lib.optionalAttrs config.agentic.codegraph.enable {
-        codegraph = {
+      // lib.optionalAttrs config.agentic.mcp.codegraph.enable {
+        codegraph = lib.mkDefault {
           type = "local";
           command = "${codegraphPkg}/bin/codegraph";
           args = [
@@ -110,7 +131,7 @@ in
       };
     };
 
-    programs.opencode = {
+    programs.opencode = lib.mkDefault {
       enable = true;
       context = import ../../common/context {
         lib = lib;
