@@ -20,7 +20,7 @@ metadata:
 ## Critical Patterns
 
 1. Inspect before acting: run `git status`, inspect the diff, and review recent commits.
-2. Never commit directly to a protected or shared branch such as `main`, `master`, or `develop`.
+2. Never commit directly to a protected or shared branch such as `main`, `master`, or `develop`, unless the user explicitly ask for it.
    Create or use a descriptive feature/fix branch instead.
 3. Stage only task-relevant files. Never use `git add .` or `git add -A` without first reviewing
    every included path.
@@ -30,7 +30,7 @@ metadata:
    ```text
    feat(scope): concise description
 
-   Co-Authored-By: AI <ai@users.noreply.github.com>
+   Co-Authored-By: <your provider name> <your model name>
    ```
 
 6. Push the branch and create a Pull Request. A PR is mandatory; a push alone does not complete
