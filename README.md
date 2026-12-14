@@ -6,6 +6,10 @@
 
 ## Contents
 - [Install](#install)
+- [Usage](#usage)
+  - [Usual workflow](#usual-workflow)
+  - [Glossary](#glossary)
+  - [Worktrees management](#worktrees-management)
 - [What does this configuration contain](#what-does-this-configuration-contain)
   - [Installed binaries](#installed-binaries)
     - [Extra software](#extra-software)
@@ -63,6 +67,39 @@ Then run...
 ```bash
 home-manager switch --flake ~/.config/home-manager/flake.nix
 ```
+
+## Usage
+#### Usual workflow
+When working in a new task, we should start with the [`Architect`](#agents) agent, which, similar to
+the default Plan agent, helps us to investigate the state of the project and build an implementation
+plan. This agent is different because it leverages engram and it's related skill to persist the plan
+and it's discoveries in engram's database.
+
+Once we have defined a clear plan thanks to Architect, we can move to the [`Builder`](#agents) agent,
+which thoroughly reads it and starts working on the implementation, following clean coding practices.
+
+> Although it's preferable to have Builder work from a plan, we can also ask it to jump straight
+into coding, skipping Architect.
+
+After that, when the implementation is finished, we can use [`Scribe`](#agents) to ask it to write the
+documentation of the changes that were introduced.
+
+Finally, when we want to push our changes to our remote git repo, we can use the [`/git-pr`](#commands) command
+to commit them in an appropiate branch and create the PR.
+
+#### Glossary
+Thanks to the [`project-glossary`](#skills) skill, we can maintain a collection of terms related to
+the current project, so we prevent the agent from re-defining or forgetting them. These definitions
+are persisted in engram, if enabled, or `project-root/docs/glossary/` if it isn't.
+
+#### Worktrees management
+By default, none of the agents use worktrees. However, I tend to use them when working on multiple
+issues that are complex enough to require a considerable amount of time or involve modifying multiple
+conflicting files. For this, you have a set tools to manage them:
+- Before starting, you can ask `Builder` to create a dedicated worktree to work on.
+- When using `/git-pr` on a worktree, the PR will be based on it.
+- You can use [`/worktree-cleanup`](#commands) to clean unused worktrees and detect those with pending work.
+
 
 ## What does this configuration contain
 
